@@ -1,5 +1,15 @@
 import { useEffect, useState } from "react";
+import { Car, ClipboardList, Plus } from "lucide-react";
 import api, { currentUser, errText } from "../../services/api";
+import {
+  Badge,
+  Button,
+  Card,
+  EmptyState,
+  PageHeader,
+  Skeleton,
+  useToast,
+} from "../../components";
 
 const EMPTY = {
   make: "",
@@ -19,14 +29,23 @@ const REQUEST_EMPTY = {
   driving_conditions: "",
 };
 
+const STATUS_TONE = {
+  completed: "green",
+  cancelled: "red",
+  triaged: "amber",
+  submitted: "blue",
+  in_progress: "blue",
+};
+
 export default function Iteration2Vehicles() {
   const user = currentUser();
   const isStaff = user && user.role !== "customer";
+  const toast = useToast();
   const [vehicles, setVehicles] = useState([]);
   const [requests, setRequests] = useState([]);
   const [vehicle, setVehicle] = useState(EMPTY);
   const [request, setRequest] = useState(REQUEST_EMPTY);
-  const [msg, setMsg] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   async function load() {
     try {
@@ -37,12 +56,15 @@ export default function Iteration2Vehicles() {
       setVehicles(v.data);
       setRequests(r.data);
     } catch (e) {
-      setMsg({ type: "error", text: errText(e) });
+      toast.push("error", errText(e));
+    } finally {
+      setLoading(false);
     }
   }
 
   useEffect(() => {
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function addVehicle(e) {
@@ -50,10 +72,10 @@ export default function Iteration2Vehicles() {
     try {
       await api.post("/api/vehicles", vehicle);
       setVehicle(EMPTY);
-      setMsg({ type: "success", text: "Vehicle registered." });
+      toast.push("success", "Vehicle registered.");
       load();
     } catch (err) {
-      setMsg({ type: "error", text: errText(err) });
+      toast.push("error", errText(err));
     }
   }
 
@@ -65,87 +87,146 @@ export default function Iteration2Vehicles() {
         vehicle_id: Number(request.vehicle_id),
       });
       setRequest(REQUEST_EMPTY);
-      setMsg({ type: "success", text: "Service request submitted." });
+      toast.push("success", "Service request submitted — you'll see status updates below.");
       load();
     } catch (err) {
-      setMsg({ type: "error", text: errText(err) });
+      toast.push("error", errText(err));
     }
   }
 
   async function setStatus(id, status) {
     try {
       await api.patch(`/api/service-requests/${id}/status`, { status });
+      toast.push("success", `Request #${id} moved to ${status.replace("_", " ")}.`);
       load();
     } catch (err) {
-      setMsg({ type: "error", text: errText(err) });
+      toast.push("error", errText(err));
     }
   }
 
-  const statusColor = (s) =>
-    s === "completed" ? "green" : s === "cancelled" ? "red" : s === "triaged" ? "amber" : "blue";
-
   return (
     <div>
-      <h1>🚗 Vehicles & Service Requests</h1>
-      <p className="subtitle">
-        Iteration 2 — customer profiles, vehicle CRUD with ownership checks, guided
-        symptom intake, request status and service history.
-      </p>
-      {msg && <div className={`alert ${msg.type}`}>{msg.text}</div>}
+      <PageHeader
+        icon={Car}
+        title="Vehicles & service requests"
+        description="Register vehicles, report concerns through guided symptom intake, and track every request from submission to completion."
+      />
 
       <div className="grid two">
-        <div className="card">
-          <h2>Register a vehicle</h2>
+        <Card title="Register a vehicle" icon={Plus}>
           <form onSubmit={addVehicle}>
-            <label>Make</label>
-            <input value={vehicle.make} onChange={(e) => setVehicle({ ...vehicle, make: e.target.value })} required />
-            <label>Model</label>
-            <input value={vehicle.model} onChange={(e) => setVehicle({ ...vehicle, model: e.target.value })} required />
+            <label htmlFor="v-make">Make</label>
+            <input
+              id="v-make"
+              value={vehicle.make}
+              onChange={(e) => setVehicle({ ...vehicle, make: e.target.value })}
+              placeholder="Toyota"
+              required
+            />
+            <label htmlFor="v-model">Model</label>
+            <input
+              id="v-model"
+              value={vehicle.model}
+              onChange={(e) => setVehicle({ ...vehicle, model: e.target.value })}
+              placeholder="Corolla"
+              required
+            />
             <div className="row">
-              <div style={{ flex: 1 }}>
-                <label>Year</label>
-                <input type="number" value={vehicle.year} onChange={(e) => setVehicle({ ...vehicle, year: Number(e.target.value) })} required />
+              <div className="col">
+                <label htmlFor="v-year">Year</label>
+                <input
+                  id="v-year"
+                  type="number"
+                  value={vehicle.year}
+                  onChange={(e) =>
+                    setVehicle({ ...vehicle, year: Number(e.target.value) })
+                  }
+                  required
+                />
               </div>
-              <div style={{ flex: 1 }}>
-                <label>Registration</label>
-                <input value={vehicle.registration_no} onChange={(e) => setVehicle({ ...vehicle, registration_no: e.target.value })} />
+              <div className="col">
+                <label htmlFor="v-reg">Registration</label>
+                <input
+                  id="v-reg"
+                  value={vehicle.registration_no}
+                  onChange={(e) =>
+                    setVehicle({ ...vehicle, registration_no: e.target.value })
+                  }
+                  placeholder="ABC-123"
+                />
               </div>
-              <div style={{ flex: 1 }}>
-                <label>Odometer (km)</label>
-                <input type="number" value={vehicle.odometer} onChange={(e) => setVehicle({ ...vehicle, odometer: Number(e.target.value) })} />
+              <div className="col">
+                <label htmlFor="v-odo">Odometer (km)</label>
+                <input
+                  id="v-odo"
+                  type="number"
+                  value={vehicle.odometer}
+                  onChange={(e) =>
+                    setVehicle({ ...vehicle, odometer: Number(e.target.value) })
+                  }
+                />
               </div>
             </div>
-            <button className="btn mt" type="submit">Add vehicle</button>
+            <Button className="mt" type="submit">
+              Add vehicle
+            </Button>
           </form>
 
           <h2 className="mt">My vehicles</h2>
-          <table>
-            <thead>
-              <tr><th>Vehicle</th><th>Year</th><th>Reg</th><th>Odometer</th></tr>
-            </thead>
-            <tbody>
-              {vehicles.map((v) => (
-                <tr key={v.id}>
-                  <td>{v.make} {v.model}</td>
-                  <td>{v.year}</td>
-                  <td className="mono">{v.registration_no || "—"}</td>
-                  <td>{v.odometer.toLocaleString()} km</td>
+          <div className="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Vehicle</th>
+                  <th>Year</th>
+                  <th>Reg</th>
+                  <th>Odometer</th>
                 </tr>
-              ))}
-              {!vehicles.length && (
-                <tr><td colSpan={4} className="muted">No vehicles yet.</td></tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {loading &&
+                  Array.from({ length: 2 }).map((_, i) => (
+                    <tr key={i}>
+                      <td colSpan={4}>
+                        <Skeleton height={14} />
+                      </td>
+                    </tr>
+                  ))}
+                {vehicles.map((v) => (
+                  <tr key={v.id}>
+                    <td className="bold">
+                      {v.make} {v.model}
+                    </td>
+                    <td>{v.year}</td>
+                    <td className="mono">{v.registration_no || "—"}</td>
+                    <td>{v.odometer.toLocaleString()} km</td>
+                  </tr>
+                ))}
+                {!loading && !vehicles.length && (
+                  <tr>
+                    <td colSpan={4}>
+                      <EmptyState
+                        icon={Car}
+                        title="No vehicles yet"
+                        hint="Register your first vehicle to file service requests."
+                      />
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        </Card>
 
-        <div className="card">
-          <h2>Guided symptom intake</h2>
+        <Card title="Guided symptom intake" icon={ClipboardList}>
           <form onSubmit={addRequest}>
-            <label>Vehicle</label>
+            <label htmlFor="r-vehicle">Vehicle</label>
             <select
+              id="r-vehicle"
               value={request.vehicle_id}
-              onChange={(e) => setRequest({ ...request, vehicle_id: e.target.value })}
+              onChange={(e) =>
+                setRequest({ ...request, vehicle_id: e.target.value })
+              }
               required
             >
               <option value="">Select vehicle…</option>
@@ -155,84 +236,163 @@ export default function Iteration2Vehicles() {
                 </option>
               ))}
             </select>
-            <label>Describe the concern</label>
+            <label htmlFor="r-desc">Describe the concern</label>
             <textarea
+              id="r-desc"
               value={request.description}
-              onChange={(e) => setRequest({ ...request, description: e.target.value })}
+              onChange={(e) =>
+                setRequest({ ...request, description: e.target.value })
+              }
               placeholder="What is happening, and when did you notice it?"
               required
             />
             <div className="row">
-              <div style={{ flex: 1 }}>
-                <label>Warning lights</label>
-                <input value={request.warning_lights} onChange={(e) => setRequest({ ...request, warning_lights: e.target.value })} placeholder="e.g. check engine" />
+              <div className="col">
+                <label htmlFor="r-lights">Warning lights</label>
+                <input
+                  id="r-lights"
+                  value={request.warning_lights}
+                  onChange={(e) =>
+                    setRequest({ ...request, warning_lights: e.target.value })
+                  }
+                  placeholder="e.g. check engine"
+                />
               </div>
-              <div style={{ flex: 1 }}>
-                <label>Noises</label>
-                <input value={request.noises} onChange={(e) => setRequest({ ...request, noises: e.target.value })} placeholder="e.g. grinding" />
+              <div className="col">
+                <label htmlFor="r-noises">Noises</label>
+                <input
+                  id="r-noises"
+                  value={request.noises}
+                  onChange={(e) =>
+                    setRequest({ ...request, noises: e.target.value })
+                  }
+                  placeholder="e.g. grinding"
+                />
               </div>
             </div>
             <div className="row">
-              <div style={{ flex: 1 }}>
-                <label>Odours</label>
-                <input value={request.odours} onChange={(e) => setRequest({ ...request, odours: e.target.value })} placeholder="e.g. fuel smell" />
+              <div className="col">
+                <label htmlFor="r-odours">Odours</label>
+                <input
+                  id="r-odours"
+                  value={request.odours}
+                  onChange={(e) =>
+                    setRequest({ ...request, odours: e.target.value })
+                  }
+                  placeholder="e.g. fuel smell"
+                />
               </div>
-              <div style={{ flex: 1 }}>
-                <label>Vibration</label>
-                <input value={request.vibration} onChange={(e) => setRequest({ ...request, vibration: e.target.value })} placeholder="e.g. shudder" />
+              <div className="col">
+                <label htmlFor="r-vib">Vibration</label>
+                <input
+                  id="r-vib"
+                  value={request.vibration}
+                  onChange={(e) =>
+                    setRequest({ ...request, vibration: e.target.value })
+                  }
+                  placeholder="e.g. shudder"
+                />
               </div>
             </div>
-            <label>Driving conditions</label>
+            <label htmlFor="r-conditions">Driving conditions</label>
             <input
+              id="r-conditions"
               value={request.driving_conditions}
-              onChange={(e) => setRequest({ ...request, driving_conditions: e.target.value })}
+              onChange={(e) =>
+                setRequest({ ...request, driving_conditions: e.target.value })
+              }
               placeholder="e.g. city traffic, highway"
             />
-            <button className="btn mt" type="submit">Submit request</button>
-            <p className="muted" style={{ fontSize: 12 }}>
-              Summary is informational only — not a diagnosis.
+            <Button className="mt" type="submit">
+              Submit request
+            </Button>
+            <p className="hint">
+              Your summary is informational only — not a diagnosis. Safety rules
+              are checked automatically.
             </p>
           </form>
-        </div>
+        </Card>
       </div>
 
-      <div className="card mt">
-        <h2>Service requests</h2>
-        <table>
-          <thead>
-            <tr>
-              <th>#</th><th>Summary</th><th>Status</th><th>Created</th>
-              {isStaff && <th>Action</th>}
-            </tr>
-          </thead>
-          <tbody>
-            {requests.map((r) => (
-              <tr key={r.id}>
-                <td>{r.id}</td>
-                <td style={{ maxWidth: 480 }}>{r.summary || r.description}</td>
-                <td><span className={`badge ${statusColor(r.status)}`}>{r.status}</span></td>
-                <td className="muted">{new Date(r.created_at).toLocaleString()}</td>
-                {isStaff && (
-                  <td>
-                    <select
-                      value={r.status}
-                      onChange={(e) => setStatus(r.id, e.target.value)}
-                      style={{ width: 150 }}
-                    >
-                      {["submitted", "triaged", "in_progress", "completed", "cancelled"].map((s) => (
-                        <option key={s} value={s}>{s}</option>
-                      ))}
-                    </select>
-                  </td>
-                )}
+      <Card
+        className="mt"
+        title="Service requests"
+        icon={ClipboardList}
+        action={
+          <Badge tone="blue">{requests.length} total</Badge>
+        }
+      >
+        <div className="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Summary</th>
+                <th>Status</th>
+                <th>Created</th>
+                {isStaff && <th>Action</th>}
               </tr>
-            ))}
-            {!requests.length && (
-              <tr><td colSpan={5} className="muted">No requests yet.</td></tr>
-            )}
-          </tbody>
-        </table>
-      </div>
+            </thead>
+            <tbody>
+              {loading &&
+                Array.from({ length: 3 }).map((_, i) => (
+                  <tr key={i}>
+                    <td colSpan={5}>
+                      <Skeleton height={14} />
+                    </td>
+                  </tr>
+                ))}
+              {requests.map((r) => (
+                <tr key={r.id}>
+                  <td className="mono">{r.id}</td>
+                  <td style={{ maxWidth: 480 }}>{r.summary || r.description}</td>
+                  <td>
+                    <Badge tone={STATUS_TONE[r.status] || "blue"}>
+                      {r.status.replace("_", " ")}
+                    </Badge>
+                  </td>
+                  <td className="muted text-sm">
+                    {new Date(r.created_at).toLocaleString()}
+                  </td>
+                  {isStaff && (
+                    <td>
+                      <select
+                        value={r.status}
+                        onChange={(e) => setStatus(r.id, e.target.value)}
+                        style={{ width: 150 }}
+                        aria-label={`Status for request ${r.id}`}
+                      >
+                        {[
+                          "submitted",
+                          "triaged",
+                          "in_progress",
+                          "completed",
+                          "cancelled",
+                        ].map((s) => (
+                          <option key={s} value={s}>
+                            {s.replace("_", " ")}
+                          </option>
+                        ))}
+                      </select>
+                    </td>
+                  )}
+                </tr>
+              ))}
+              {!loading && !requests.length && (
+                <tr>
+                  <td colSpan={5}>
+                    <EmptyState
+                      icon={ClipboardList}
+                      title="No service requests yet"
+                      hint="Use the guided intake form to report a concern."
+                    />
+                  </td>
+                </tr>
+              )}
+            </tbody>
+          </table>
+        </div>
+      </Card>
     </div>
   );
 }

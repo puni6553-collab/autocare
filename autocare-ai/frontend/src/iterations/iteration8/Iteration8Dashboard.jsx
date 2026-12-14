@@ -1,13 +1,35 @@
 import { useEffect, useState } from "react";
+import {
+  Activity,
+  BarChart3,
+  FileText,
+  Package,
+  PlayCircle,
+  Sparkles,
+  TestTube2,
+} from "lucide-react";
 import api, { errText } from "../../services/api";
+import {
+  Badge,
+  BarChart,
+  Button,
+  Card,
+  DonutChart,
+  EmptyState,
+  PageHeader,
+  Skeleton,
+  Stat,
+  useToast,
+} from "../../components";
 
 export default function Iteration8Dashboard() {
+  const toast = useToast();
   const [summary, setSummary] = useState(null);
   const [metrics, setMetrics] = useState(null);
   const [narrative, setNarrative] = useState(null);
   const [evals, setEvals] = useState([]);
   const [busy, setBusy] = useState(false);
-  const [msg, setMsg] = useState(null);
+  const [loading, setLoading] = useState(true);
 
   async function load() {
     try {
@@ -20,12 +42,15 @@ export default function Iteration8Dashboard() {
       setMetrics(m.data);
       setEvals(e.data);
     } catch (err) {
-      setMsg({ type: "error", text: errText(err) });
+      toast.push("error", errText(err));
+    } finally {
+      setLoading(false);
     }
   }
 
   useEffect(() => {
     load();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   async function tellStory() {
@@ -33,8 +58,9 @@ export default function Iteration8Dashboard() {
     try {
       const r = await api.post("/api/dashboard/narrative");
       setNarrative(r.data);
+      toast.push("success", "Narrative generated.");
     } catch (err) {
-      setMsg({ type: "error", text: errText(err) });
+      toast.push("error", errText(err));
     } finally {
       setBusy(false);
     }
@@ -44,10 +70,10 @@ export default function Iteration8Dashboard() {
     setBusy(true);
     try {
       const r = await api.post(`/api/evaluations/run?kind=${kind}`);
-      setMsg({ type: "success", text: `Evaluation complete — score ${r.data.score}` });
+      toast.push("success", `Evaluation complete — score ${r.data.score}`);
       load();
     } catch (err) {
-      setMsg({ type: "error", text: errText(err) });
+      toast.push("error", errText(err));
     } finally {
       setBusy(false);
     }
@@ -55,131 +81,242 @@ export default function Iteration8Dashboard() {
 
   const stats = summary
     ? [
-        ["Requests", summary.service_requests],
-        ["Open requests", summary.open_requests],
-        ["Appointments", summary.appointments],
-        ["Confirmed", summary.confirmed_appointments],
-        ["Escalations", summary.open_escalations],
-        ["Low stock", summary.low_stock_parts],
-        ["Service records", summary.service_records],
-        ["Audit events", summary.audit_events],
+        { label: "Service requests", value: summary.service_requests, tone: "" },
+        { label: "Open requests", value: summary.open_requests, tone: "amber" },
+        { label: "Appointments", value: summary.appointments, tone: "" },
+        {
+          label: "Confirmed",
+          value: summary.confirmed_appointments,
+          tone: "green",
+        },
+        {
+          label: "Open escalations",
+          value: summary.open_escalations,
+          tone: summary.open_escalations > 0 ? "red" : "green",
+        },
+        {
+          label: "Low-stock parts",
+          value: summary.low_stock_parts,
+          tone: summary.low_stock_parts > 0 ? "amber" : "green",
+        },
+        { label: "Service records", value: summary.service_records, tone: "" },
+        { label: "Audit events", value: summary.audit_events, tone: "" },
       ]
     : [];
 
   return (
     <div>
-      <h1>📊 Manager dashboard</h1>
-      <p className="subtitle">
-        Iteration 8 — operational metrics, data-grounded narrative summaries,
-        RAG/agent evaluation runs, and audit visibility.
-      </p>
-      {msg && <div className={`alert ${msg.type}`}>{msg.text}</div>}
+      <PageHeader
+        icon={BarChart3}
+        title="Manager dashboard"
+        description="Operational KPIs, data-grounded narrative summaries, evaluation runs, and audit visibility — all from live backend metrics."
+        actions={
+          <>
+            <Button
+              onClick={tellStory}
+              disabled={busy}
+              loading={busy}
+              variant="ghost"
+            >
+              <Sparkles />
+              Generate narrative
+            </Button>
+            <Button
+              onClick={() => runEval("all")}
+              disabled={busy}
+              loading={busy}
+            >
+              <PlayCircle />
+              Run all evals
+            </Button>
+          </>
+        }
+      />
 
-      <div className="grid three">
-        {stats.map(([label, value]) => (
-          <div className="stat" key={label}>
-            <div className="value">{value}</div>
-            <div className="label">{label}</div>
-          </div>
-        ))}
+      <div className="grid four">
+        {loading
+          ? Array.from({ length: 8 }).map((_, i) => (
+              <div className="stat" key={i}>
+                <Skeleton height={30} width="50%" />
+                <div style={{ height: 8 }} />
+                <Skeleton height={13} width="70%" />
+              </div>
+            ))
+          : stats.map((s) => <Stat key={s.label} {...s} />)}
       </div>
 
       <div className="grid two mt">
-        <div className="card">
-          <h2>Narrative summary</h2>
-          <button className="btn" onClick={tellStory} disabled={busy}>
-            {busy ? "Working…" : "Generate narrative"}
-          </button>
+        <Card title="Narrative summary" icon={FileText}>
+          {!narrative && !busy && (
+            <p className="muted text-sm">
+              Generate a plain-language summary of today’s operation, grounded
+              strictly in backend metrics.
+            </p>
+          )}
           {narrative && (
-            <div className="alert info mt">
-              <div className="muted" style={{ fontSize: 11, marginBottom: 6 }}>
-                source: {narrative.source}
+            <div className="answer-box">
+              <div className="muted text-xs" style={{ marginBottom: 8 }}>
+                source: <Badge tone={narrative.source === "llm" ? "violet" : "blue"}>
+                  {narrative.source}
+                </Badge>
               </div>
               {narrative.narrative}
             </div>
           )}
 
           <h2 className="mt">Appointments by status</h2>
-          <div className="row">
-            {metrics &&
-              Object.entries(metrics.appointments_by_status).map(([k, v]) => (
-                <span key={k} className="badge blue">{k}: {v}</span>
-              ))}
-            {metrics && !Object.keys(metrics.appointments_by_status).length && (
-              <span className="muted">None yet.</span>
-            )}
-          </div>
+          {metrics ? (
+            <DonutChart data={metrics.appointments_by_status} />
+          ) : (
+            <Skeleton height={148} />
+          )}
 
           <h2 className="mt">Requests by category</h2>
-          <div className="row">
-            {metrics &&
-              Object.entries(metrics.requests_by_category).map(([k, v]) => (
-                <span key={k} className="badge amber">{k}: {v}</span>
-              ))}
-          </div>
-        </div>
+          {metrics ? (
+            <BarChart data={metrics.requests_by_category} tone="amber" />
+          ) : (
+            <Skeleton height={90} />
+          )}
+        </Card>
 
-        <div className="card">
-          <h2>Evaluation</h2>
-          <div className="row">
-            <button className="btn" disabled={busy} onClick={() => runEval("all")}>
-              Run all evals
-            </button>
-            <button className="btn ghost" disabled={busy} onClick={() => runEval("rag")}>
-              RAG only
-            </button>
-            <button className="btn ghost" disabled={busy} onClick={() => runEval("agent")}>
-              Agents only
-            </button>
-          </div>
+        <div>
+          <Card title="Evaluations" icon={TestTube2}>
+            <div className="row">
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy}
+                onClick={() => runEval("rag")}
+              >
+                RAG only
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                disabled={busy}
+                onClick={() => runEval("agent")}
+              >
+                Agents only
+              </Button>
+              <span className="muted text-xs">
+                offline scoring · no API key needed
+              </span>
+            </div>
 
-          <table className="mt">
-            <thead>
-              <tr><th>Run</th><th>Kind</th><th>Score</th><th>When</th></tr>
-            </thead>
-            <tbody>
-              {evals.map((e) => (
-                <tr key={e.id}>
-                  <td>{e.id}</td>
-                  <td><span className="badge blue">{e.kind}</span></td>
-                  <td>
-                    <span className={`badge ${e.score >= 0.7 ? "green" : e.score >= 0.4 ? "amber" : "red"}`}>
-                      {e.score}
-                    </span>
-                  </td>
-                  <td className="muted">{new Date(e.created_at).toLocaleString()}</td>
-                </tr>
-              ))}
-              {!evals.length && (
-                <tr><td colSpan={4} className="muted">No evaluation runs yet.</td></tr>
-              )}
-            </tbody>
-          </table>
+            <div className="table-wrap mt">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Run</th>
+                    <th>Kind</th>
+                    <th>Score</th>
+                    <th>When</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {loading &&
+                    Array.from({ length: 3 }).map((_, i) => (
+                      <tr key={i}>
+                        <td colSpan={4}>
+                          <Skeleton height={14} />
+                        </td>
+                      </tr>
+                    ))}
+                  {evals.map((e) => (
+                    <tr key={e.id}>
+                      <td className="mono">{e.id}</td>
+                      <td>
+                        <Badge tone="blue">{e.kind}</Badge>
+                      </td>
+                      <td>
+                        <Badge
+                          tone={
+                            e.score >= 0.7
+                              ? "green"
+                              : e.score >= 0.4
+                                ? "amber"
+                                : "red"
+                          }
+                        >
+                          {e.score}
+                        </Badge>
+                      </td>
+                      <td className="muted text-sm">
+                        {new Date(e.created_at).toLocaleString()}
+                      </td>
+                    </tr>
+                  ))}
+                  {!loading && !evals.length && (
+                    <tr>
+                      <td colSpan={4}>
+                        <EmptyState
+                          icon={TestTube2}
+                          title="No evaluation runs"
+                          hint="Run the suite to score RAG and agent outputs."
+                        />
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </Card>
 
-          <h2 className="mt">Stock alerts</h2>
-          <table>
-            <thead><tr><th>Part</th><th>Qty</th><th>Reorder at</th></tr></thead>
-            <tbody>
-              {metrics?.stock_alerts?.map((p) => (
-                <tr key={p.part_number}>
-                  <td>{p.name}</td>
-                  <td><span className="badge red">{p.stock_qty}</span></td>
-                  <td className="muted">{p.reorder_level}</td>
-                </tr>
-              ))}
-              {metrics && !metrics.stock_alerts.length && (
-                <tr><td colSpan={3} className="muted">All stock healthy.</td></tr>
-              )}
-            </tbody>
-          </table>
+          <Card
+            className="mt"
+            title="Stock alerts"
+            icon={Package}
+            action={
+              <Badge tone={metrics?.stock_alerts?.length ? "red" : "green"}>
+                {metrics?.stock_alerts?.length ?? 0}
+              </Badge>
+            }
+          >
+            <div className="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Part</th>
+                    <th>Qty</th>
+                    <th>Reorder at</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {metrics?.stock_alerts?.map((p) => (
+                    <tr key={p.part_number}>
+                      <td>
+                        {p.name}
+                        <div className="mono muted text-xs">{p.part_number}</div>
+                      </td>
+                      <td>
+                        <Badge tone="red">{p.stock_qty}</Badge>
+                      </td>
+                      <td className="muted">{p.reorder_level}</td>
+                    </tr>
+                  ))}
+                  {metrics && !metrics.stock_alerts.length && (
+                    <tr>
+                      <td colSpan={3}>
+                        <EmptyState
+                          icon={Activity}
+                          title="All stock healthy"
+                          hint="Nothing is below its reorder level."
+                        />
+                      </td>
+                    </tr>
+                  )}
+                </tbody>
+              </table>
+            </div>
+          </Card>
         </div>
       </div>
 
       {evals[0] && (
-        <div className="card mt">
-          <h2>Latest evaluation detail</h2>
+        <details className="dev mt">
+          <summary>Developer details — latest evaluation payload</summary>
           <pre className="json">{JSON.stringify(evals[0].results, null, 2)}</pre>
-        </div>
+        </details>
       )}
     </div>
   );
