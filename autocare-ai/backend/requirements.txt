@@ -1,0 +1,22 @@
+# Lower bounds on most deps; a few exact pins work around this machine's AppLocker
+# policy, which blocks the native extensions shipped in newer wheels of these packages.
+fastapi>=0.115
+uvicorn[standard]>=0.30
+sqlmodel>=0.0.22
+sqlalchemy==2.0.54
+pyjwt>=2.8
+bcrypt>=4.1
+python-multipart>=0.0.9
+python-dotenv>=1.0
+google-genai>=1.0
+langgraph==1.2.12
+langgraph-sdk==0.4.5
+langsmith==0.14.1
+chromadb>=0.5.20
+mmh3==5.3.1
+ormsgpack==1.12.2
+pybase64==1.5.1
+rank-bm25>=0.2.2
+pypdf>=5.0
+pytest>=8.0
+httpx>=0.27

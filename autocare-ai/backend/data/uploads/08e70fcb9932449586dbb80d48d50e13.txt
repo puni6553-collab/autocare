@@ -1,0 +1,30 @@
+# Toyota Corolla Owner's Manual (Synthetic Excerpt)
+
+This is synthetic demonstration content for the AutoCare AI prototype. It is not
+an official manufacturer document.
+
+## Tyre Pressure
+
+The recommended tyre pressure for the Toyota Corolla is 2.2 bar (32 psi) for the
+front tyres and 2.1 bar (30 psi) for the rear tyres when carrying normal loads.
+Check tyre pressure when the tyres are cold, and inspect tread depth regularly.
+
+## Engine Oil Change Interval
+
+Change the engine oil and oil filter every 10,000 km (6,000 miles) or once a
+year, whichever comes first. Use 0W-20 fully synthetic oil meeting the
+manufacturer specification. Severe operating conditions such as short trips,
+dusty roads, or heavy towing require more frequent oil changes.
+
+## Battery Warning Light
+
+If the battery warning light illuminates while driving, the charging system may
+not be operating correctly. Reduce electrical load (switch off air conditioning
+and unnecessary accessories) and have the vehicle inspected as soon as possible.
+Do not ignore a persistent battery warning light.
+
+## Brake System
+
+Have the brake pads and discs inspected every 20,000 km. If you hear grinding
+noises when braking or the brake pedal feels soft, stop driving and have the
+brake system checked immediately by a qualified technician.

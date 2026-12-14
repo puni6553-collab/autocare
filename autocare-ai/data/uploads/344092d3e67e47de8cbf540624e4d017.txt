@@ -1,0 +1,4 @@
+# Brake Fluid Specification
+
+Use DOT 4 brake fluid. Flush the brake fluid every two years.
+Do not mix DOT 3 and DOT 4 fluids.

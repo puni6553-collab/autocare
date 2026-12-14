@@ -1,0 +1,25 @@
+# Python
+__pycache__/
+*.pyc
+.venv/
+venv/
+
+# App data / local database
+backend/autocare.db
+backend/test_autocare.db
+backend/data/uploads/
+backend/data/chroma/
+backend/data/test_chroma/
+backend/*.log
+
+# Secrets
+.env
+
+# Node
+node_modules/
+frontend/dist/
+frontend/*.log
+
+# Editors
+.vscode/
+.idea/

@@ -1,0 +1,23 @@
+# Workshop Service Procedures (Synthetic Excerpt)
+
+Synthetic demonstration content for the AutoCare AI prototype.
+
+## Vehicle Intake Procedure
+
+1. Record the customer concern in their own words.
+2. Verify vehicle registration, odometer reading, and service history.
+3. Run the deterministic safety red-flag check before any AI workflow.
+4. If a red flag matches, escalate to a human advisor and do not proceed with
+   automated advice.
+
+## Road Test Guidelines
+
+Always road test with the customer-present symptoms where it is safe to do so.
+Document speed, road surface, and ambient conditions. Never road test a vehicle
+with a reported brake failure, steering fault, smoke, or fire risk.
+
+## Documentation Requirements
+
+Record all measurements, photos, and part numbers in the service record.
+Never invent torque values, fluid specifications, or maintenance intervals;
+retrieve them from the correct approved manual for the vehicle.
