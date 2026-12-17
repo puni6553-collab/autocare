@@ -44,7 +44,16 @@ def search(query: str, k: int = 8) -> list[dict]:
     with _lock:
         if _index is None or not _texts:
             return []
-        scores = _index.get_scores(_tokenize(query))
+        terms = _tokenize(query)
+        scores = list(_index.get_scores(terms))
+        if max(scores) <= 0:
+            # Degenerate IDF: in a tiny corpus (e.g. a single document) every
+            # term appears everywhere, so BM25Okapi idf is non-positive and
+            # all scores collapse to <= 0. Fall back to raw term overlap.
+            scores = [
+                sum(_index.doc_freqs[i].get(t, 0) for t in terms)
+                for i in range(len(_texts))
+            ]
     ranked = sorted(range(len(scores)), key=lambda i: scores[i], reverse=True)
     out = []
     max_score = max(scores) if len(scores) else 0
