@@ -2,7 +2,12 @@
 
 from __future__ import annotations
 
+import sys
 import threading
+from pathlib import Path
+
+if __package__ in (None, ""):  # direct run: python store.py (any cwd)
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
 
 from app.core.config import settings
 from app.ai.llm import embed_text, embed_texts
@@ -99,3 +104,8 @@ def build_where(make: str | None, model: str | None, year: int | None) -> dict |
     if len(conditions) == 1:
         return conditions[0]
     return {"$and": conditions}
+
+
+if __name__ == "__main__":
+    collection = get_collection()
+    print(f"collection={collection.name} count={collection.count()}")

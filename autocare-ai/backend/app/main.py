@@ -1,4 +1,4 @@
-"""AutoCare AI — FastAPI application entrypoint.
+"""Velocore AI — FastAPI application entrypoint.
 
 Mounts all eight iteration routers (each iteration lives in its own file
 under app/iterations/).
@@ -28,7 +28,7 @@ async def lifespan(_: FastAPI):
 
 
 app = FastAPI(
-    title="AutoCare AI",
+    title="Velocore AI",
     description="Intelligent Vehicle Service Management — capstone prototype",
     version="1.0.0",
     lifespan=lifespan,

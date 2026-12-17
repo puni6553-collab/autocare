@@ -107,34 +107,7 @@ export default function Iteration3Assistant() {
             </Button>
           </form>
 
-          {result && (
-            <div className="mt">
-              {result.abstained ? (
-                <Alert type="warn">
-                  <strong>Not enough evidence.</strong> The assistant abstained
-                  rather than guessing — try rephrasing or ingesting a relevant
-                  manual.
-                </Alert>
-              ) : (
-                <Alert type="success">
-                  Answer grounded in {result.citations.length} source
-                  {result.citations.length === 1 ? "" : "s"}.
-                </Alert>
-              )}
-              {!result.abstained && (
-                <div className="answer-box">{result.answer}</div>
-              )}
-              {result.citations.map((c) => (
-                <div className="citation" key={c.index}>
-                  <strong>
-                    [{c.index}] {c.title}
-                  </strong>
-                  {c.section ? <span className="muted"> — {c.section}</span> : null}
-                  <div className="muted text-sm">{c.snippet.slice(0, 180)}…</div>
-                </div>
-              ))}
-            </div>
-          )}
+          {result && <div className="answer-box mt">{result.answer}</div>}
         </Card>
 
         <div>

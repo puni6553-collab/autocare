@@ -1,6 +1,12 @@
 from fastapi import HTTPException, status
 from sqlmodel import Session, select
 
+if __package__ in (None, ""):  # direct run: python permissions.py (any cwd)
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 from app.core.security import STAFF_ROLES, get_current_user  # noqa: F401  (re-export)
 from app.database.models import Customer, User
 
@@ -53,3 +59,8 @@ def ensure_staff(user: User) -> None:
 
 def get_customer_for_user(session: Session, user: User) -> Customer | None:
     return session.exec(select(Customer).where(Customer.user_id == user.id)).first()
+
+
+if __name__ == "__main__":
+    for role in ROLE_PERMISSIONS:
+        print(f"{role}: staff={is_staff(role)} perms={sorted(permissions_for(role))}")

@@ -1,4 +1,4 @@
-# AutoCare AI — Intelligent Vehicle Service Management
+# Velocore AI — Intelligent Vehicle Service Management
 
 Capstone prototype: **FastAPI + LangGraph + Gemini + ChromaDB** backend with a
 **React (Vite)** frontend, organised so that each of the eight roadmap

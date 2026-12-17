@@ -64,7 +64,7 @@ function Footer() {
           </ul>
         </div>
         <div className="fine">
-          <span>© 2026 AutoCare AI — capstone prototype with synthetic data.</span>
+          <span>© 2026 Velocore AI — capstone prototype with synthetic data.</span>
           <span>AI suggestions never replace a qualified mechanic’s inspection.</span>
         </div>
       </div>

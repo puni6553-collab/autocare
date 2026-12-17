@@ -7,6 +7,12 @@ from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from sqlmodel import Session, select
 
+if __package__ in (None, ""):  # direct run: python security.py (any cwd)
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[2]))
+
 from app.core.config import settings
 from app.database.models import User
 from app.database.session import get_session
@@ -64,3 +70,10 @@ def require_roles(*roles: str):
 
 
 STAFF_ROLES = ("advisor", "technician", "inventory", "admin")
+
+
+if __name__ == "__main__":
+    hashed = hash_password("Password123!")
+    token = create_access_token(user_id=1, role="admin")
+    print(f"hash_ok={verify_password('Password123!', hashed)}")
+    print(f"token_ok={decode_token(token)}")

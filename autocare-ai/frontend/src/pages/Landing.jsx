@@ -155,7 +155,7 @@ export default function Landing({ user }) {
             <span className="gradient-text">powered by trustworthy AI</span>
           </h1>
           <p className="lede">
-            AutoCare AI combines a document-grounded assistant, deterministic
+            Velocore AI combines a document-grounded assistant, deterministic
             safety rules, and multi-agent proposals — so advisors get faster
             answers without ever skipping the human check.
           </p>

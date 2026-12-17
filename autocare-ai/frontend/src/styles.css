@@ -1,5 +1,5 @@
 /* ============================================================
-   AutoCare AI — Design System
+   Velocore AI — Design System
    Modern dark theme · tokens → base → layout → components → pages
    ============================================================ */
 
@@ -235,6 +235,7 @@ p { margin: 0 0 12px; }
 .center { text-align: center; }
 
 .grid { display: grid; gap: 18px; }
+.grid > * { min-width: 0; }
 .grid.two { grid-template-columns: 1fr 1fr; }
 .grid.three { grid-template-columns: repeat(3, 1fr); }
 .grid.four { grid-template-columns: repeat(4, 1fr); }
@@ -466,6 +467,8 @@ tr:last-child td { border-bottom: none; }
   font-size: 14.5px;
   line-height: 1.65;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
   margin: 12px 0;
 }
 
@@ -1013,4 +1016,8 @@ details.dev summary:hover { color: var(--muted); }
   .btn.lg { width: 100%; }
   .hero-cta { flex-direction: column; }
   .hero-cta .btn { width: 100%; }
+  input, select, textarea { font-size: 16px; } /* prevents iOS auto-zoom */
+  .answer-box { font-size: 14px; padding: 13px 14px; }
+  .content { padding: 18px 12px; }
+  .card { padding-left: 14px; padding-right: 14px; }
 }

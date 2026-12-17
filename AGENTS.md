@@ -4,7 +4,7 @@ Instructions for AI coding agents working on this repository.
 
 ## Project
 
-AutoCare AI — an intelligent vehicle service management capstone prototype.
+Velocore AI — an intelligent vehicle service management capstone prototype.
 FastAPI + SQLModel + LangGraph + Gemini backend, React (Vite) frontend.
 Eight iterations, each isolated in its own file/folder (see below).
 

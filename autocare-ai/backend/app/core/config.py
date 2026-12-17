@@ -23,7 +23,7 @@ def _bool(name: str, default: str = "false") -> bool:
 
 
 class Settings:
-    APP_NAME = "AutoCare AI"
+    APP_NAME = "Velocore AI"
     DATA_DIR = DATA_DIR
     UPLOADS_DIR = UPLOADS_DIR
     CHROMA_DIR = CHROMA_DIR

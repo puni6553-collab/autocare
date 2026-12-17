@@ -14,7 +14,7 @@ export default function Logo({ to = "/", subtitle = "Intelligent Vehicle Service
     <Link to={to} className="brand">
       <LogoMark />
       <span>
-        <strong>AutoCare AI</strong>
+        <strong>Velocore AI</strong>
         {subtitle && <small>{subtitle}</small>}
       </span>
     </Link>

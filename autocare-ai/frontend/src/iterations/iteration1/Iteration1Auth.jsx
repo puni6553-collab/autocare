@@ -50,7 +50,7 @@ export default function Iteration1Auth({ onLogin }) {
       <div className="auth-brand">
         <div className="row" style={{ marginBottom: 26 }}>
           <LogoMark />
-          <strong style={{ fontSize: 16 }}>AutoCare AI</strong>
+          <strong style={{ fontSize: 16 }}>Velocore AI</strong>
         </div>
         <h1>
           Service management that keeps a{" "}
