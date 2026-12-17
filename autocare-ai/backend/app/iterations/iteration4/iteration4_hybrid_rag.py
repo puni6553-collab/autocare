@@ -10,6 +10,12 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends
 from sqlmodel import Session, select
 
+if __package__ in (None, ""):  # direct run: python iteration4_hybrid_rag.py (any cwd)
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
 from app.ai.llm import generate, llm_available
 from app.ai.rag import bm25_index
 from app.iterations.iteration3.iteration3_rag import (
@@ -138,3 +144,7 @@ def hybrid_query(
     answer, citations = format_answer(payload.question, top)
     return QueryOut(answer=answer, citations=citations, retrieved=len(top),
                     abstained=False, mode="hybrid")
+
+
+if __name__ == "__main__":
+    print(f"iteration4 router OK — {len(router.routes)} routes")

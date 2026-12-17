@@ -13,6 +13,12 @@ from pathlib import Path
 from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile
 from sqlmodel import Session, select
 
+if __package__ in (None, ""):  # direct run: python iteration3_rag.py (any cwd)
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
 from app.ai.llm import generate, llm_available
 from app.ai.rag.chunker import chunk_text, extract_text
 from app.ai.rag import store as vector_store
@@ -199,3 +205,7 @@ def _citation(index: int, hit: dict) -> Citation:
         section=meta.get("section", ""),
         snippet=hit["text"][:300],
     )
+
+
+if __name__ == "__main__":
+    print(f"iteration3 router OK — {len(router.routes)} routes")

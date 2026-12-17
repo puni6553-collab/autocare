@@ -9,6 +9,12 @@ from contextlib import asynccontextmanager
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
+if __package__ in (None, ""):  # direct run: python main.py (any cwd)
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from app.core.config import settings
 from app.database.session import init_db
 from app.iterations.iteration1 import iteration1_foundation
@@ -64,3 +70,9 @@ def health():
         "llm_configured": bool(settings.GEMINI_API_KEY),
         "llm_model": settings.LLM_MODEL,
     }
+
+
+if __name__ == "__main__":
+    import uvicorn
+
+    uvicorn.run(app, host="127.0.0.1", port=8000)

@@ -10,6 +10,12 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
+if __package__ in (None, ""):  # direct run: python iteration6_agents.py (any cwd)
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
 from app.ai.agents.graph import run_workflow
 from app.core.permissions import is_staff
 from app.core.security import get_current_user
@@ -144,3 +150,7 @@ def list_agents(user: User = Depends(get_current_user)):
         {"name": "scheduling", "role": "Eligible open slots"},
         {"name": "safety", "role": "Deterministic red-flag rules (runs first)"},
     ]
+
+
+if __name__ == "__main__":
+    print(f"iteration6 router OK — {len(router.routes)} routes")

@@ -14,6 +14,12 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 from sqlmodel import Session, select
 
+if __package__ in (None, ""):  # direct run: python iteration7_booking.py (any cwd)
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
 from app.core.permissions import ensure_staff, is_staff
 from app.core.security import get_current_user
 from app.database.models import (
@@ -392,3 +398,7 @@ def adjust_stock(
     session.commit()
     session.refresh(part)
     return part
+
+
+if __name__ == "__main__":
+    print(f"iteration7 router OK — {len(router.routes)} routes")

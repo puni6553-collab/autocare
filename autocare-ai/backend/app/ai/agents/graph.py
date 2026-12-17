@@ -12,6 +12,12 @@ from datetime import date, datetime, timedelta, timezone
 from langgraph.graph import END, START, StateGraph
 from sqlmodel import Session, select
 
+if __package__ in (None, ""):  # direct run: python graph.py (any cwd)
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
 from app.ai.agents.state import AgentState
 from app.ai.llm import generate, generate_json, llm_available
 from app.ai.rag import bm25_index
@@ -317,3 +323,7 @@ def get_graph():
 def run_workflow(initial: AgentState) -> AgentState:
     result = get_graph().invoke(initial)
     return result
+
+
+if __name__ == "__main__":
+    print(f"agent graph OK — {sorted(get_graph().nodes)}")

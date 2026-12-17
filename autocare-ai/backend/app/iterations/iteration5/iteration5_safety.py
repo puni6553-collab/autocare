@@ -13,6 +13,12 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
+if __package__ in (None, ""):  # direct run: python iteration5_safety.py (any cwd)
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
 from app.core.permissions import ensure_staff, get_customer_for_user, is_staff
 from app.core.security import get_current_user
 from app.database.models import AuditLog, SafetyAssessment, ServiceRequest, User
@@ -220,3 +226,7 @@ def resolve_escalation(
     session.commit()
     session.refresh(assessment)
     return assessment
+
+
+if __name__ == "__main__":
+    print(f"iteration5 router OK — {len(router.routes)} routes, {len(RULES)} safety rules")

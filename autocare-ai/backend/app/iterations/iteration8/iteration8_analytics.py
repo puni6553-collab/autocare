@@ -11,6 +11,12 @@ from datetime import datetime, timezone
 from fastapi import APIRouter, Depends, HTTPException
 from sqlmodel import Session, select
 
+if __package__ in (None, ""):  # direct run: python iteration8_analytics.py (any cwd)
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
 from app.ai.llm import generate, llm_available
 from app.core.permissions import ensure_staff
 from app.core.security import get_current_user
@@ -306,3 +312,7 @@ def run_evaluation(
 def list_evaluations(user: User = Depends(get_current_user), session: Session = Depends(get_session)):
     ensure_staff(user)
     return session.exec(select(EvaluationRun).order_by(EvaluationRun.created_at.desc())).all()
+
+
+if __name__ == "__main__":
+    print(f"iteration8 router OK — {len(router.routes)} routes")

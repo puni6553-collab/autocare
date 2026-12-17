@@ -9,6 +9,12 @@ from __future__ import annotations
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlmodel import Session, select
 
+if __package__ in (None, ""):  # direct run: python iteration1_foundation.py (any cwd)
+    import sys
+    from pathlib import Path
+
+    sys.path.insert(0, str(Path(__file__).resolve().parents[3]))
+
 from app.core.permissions import is_staff, permissions_for
 from app.core.security import (
     create_access_token,
@@ -90,3 +96,7 @@ def layout_config(user: User = Depends(get_current_user)):
         "nav": STAFF_NAV if staff else CUSTOMER_NAV,
         "permissions": permissions_for(user.role),
     }
+
+
+if __name__ == "__main__":
+    print(f"iteration1 router OK — {len(router.routes)} routes")
