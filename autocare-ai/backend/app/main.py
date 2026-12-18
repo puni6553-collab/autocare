@@ -5,10 +5,12 @@ under app/iterations/).
 """
 
 from contextlib import asynccontextmanager
+from pathlib import Path
 
-from fastapi import FastAPI
+from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import RedirectResponse
+from fastapi.responses import FileResponse, RedirectResponse
+from fastapi.staticfiles import StaticFiles
 
 if __package__ in (None, ""):  # direct run: python main.py (any cwd)
     import sys
@@ -26,6 +28,9 @@ from app.iterations.iteration5 import iteration5_safety
 from app.iterations.iteration6 import iteration6_agents
 from app.iterations.iteration7 import iteration7_booking
 from app.iterations.iteration8 import iteration8_analytics
+
+FRONTEND_DIST = Path(__file__).resolve().parents[2] / "frontend" / "dist"
+INDEX_HTML = FRONTEND_DIST / "index.html"
 
 
 @asynccontextmanager
@@ -64,6 +69,8 @@ for module in (
 
 @app.get("/")
 def root():
+    if INDEX_HTML.is_file():
+        return FileResponse(INDEX_HTML)
     return RedirectResponse(url="/docs")
 
 
@@ -76,6 +83,25 @@ def health():
         "llm_configured": bool(settings.GEMINI_API_KEY),
         "llm_model": settings.LLM_MODEL,
     }
+
+
+if INDEX_HTML.is_file():
+    _assets = FRONTEND_DIST / "assets"
+    if _assets.is_dir():
+        app.mount("/assets", StaticFiles(directory=_assets), name="assets")
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa(full_path: str):
+        if full_path == "api" or full_path.startswith("api/"):
+            raise HTTPException(status_code=404, detail="Not Found")
+        candidate = (FRONTEND_DIST / full_path).resolve()
+        if (
+            full_path
+            and candidate.is_file()
+            and candidate.is_relative_to(FRONTEND_DIST.resolve())
+        ):
+            return FileResponse(candidate)
+        return FileResponse(INDEX_HTML)
 
 
 if __name__ == "__main__":
