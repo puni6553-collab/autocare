@@ -140,6 +140,16 @@ class Part(SQLModel, table=True):
     reorder_level: int = 3
 
 
+class ServiceRating(SQLModel, table=True):
+    __tablename__ = "service_ratings"
+    id: int | None = Field(default=None, primary_key=True)
+    request_id: int = Field(index=True, unique=True, foreign_key="service_requests.id")
+    customer_id: int = Field(index=True, foreign_key="customers.id")
+    rating: int = 0
+    comment: str = ""
+    created_at: datetime = Field(default_factory=utcnow)
+
+
 class ServiceRecord(SQLModel, table=True):
     __tablename__ = "service_records"
     id: int | None = Field(default=None, primary_key=True)

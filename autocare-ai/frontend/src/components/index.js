@@ -8,4 +8,5 @@ export { default as Stat } from "./Stat";
 export { default as Logo, LogoMark } from "./Logo";
 export { ToastProvider, useToast } from "./Toast";
 export { Spinner, Skeleton, CardSkeleton, EmptyState } from "./Feedback";
+export { default as StarRating } from "./StarRating";
 export { DonutChart, BarChart } from "./Charts";

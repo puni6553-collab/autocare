@@ -20,6 +20,7 @@ from app.database.models import (
     Customer,
     Part,
     ServiceBay,
+    ServiceRating,
     ServiceRecord,
     ServiceRequest,
     Technician,
@@ -107,6 +108,40 @@ def seed() -> None:
             ),
         ]
         session.add_all(requests)
+        session.commit()
+
+        completed = [
+            ServiceRequest(
+                vehicle_id=vehicles[0].id, customer_id=customer.id,
+                description="Front brake pads replaced after grinding noise.",
+                noises="Grinding from front wheels",
+                summary="Concern: front brake pad replacement (informational only).",
+                status="completed", category="brakes",
+            ),
+            ServiceRequest(
+                vehicle_id=vehicles[1].id, customer_id=customer.id,
+                description="Scheduled oil and filter change before a long road trip.",
+                summary="Concern: routine oil and filter change (informational only).",
+                status="completed", category="engine",
+            ),
+        ]
+        session.add_all(completed)
+        session.commit()
+        for r in completed:
+            session.refresh(r)
+
+        session.add_all(
+            [
+                ServiceRating(
+                    request_id=completed[0].id, customer_id=customer.id, rating=5,
+                    comment="Brakes feel brand new and the advisor explained everything.",
+                ),
+                ServiceRating(
+                    request_id=completed[1].id, customer_id=customer.id, rating=4,
+                    comment="Finished on time. Waiting area could be more comfortable.",
+                ),
+            ]
+        )
         session.commit()
 
         technicians = [

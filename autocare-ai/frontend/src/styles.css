@@ -1021,3 +1021,46 @@ details.dev summary:hover { color: var(--muted); }
   .content { padding: 18px 12px; }
   .card { padding-left: 14px; padding-right: 14px; }
 }
+
+/* ---- service ratings ---- */
+.stars { display: inline-flex; align-items: center; gap: 1px; white-space: nowrap; }
+.stars .star { color: var(--muted2); }
+.stars .star.on { color: var(--warn); fill: var(--warn); }
+.stars-value {
+  margin-left: 6px;
+  font-size: 12px;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.star-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border: 0;
+  background: transparent;
+  border-radius: 7px;
+  color: var(--muted2);
+  cursor: pointer;
+  transition: var(--speed);
+}
+.star-btn:hover { background: var(--panel3); transform: translateY(-1px); }
+.star-btn.on { color: var(--warn); fill: var(--warn); }
+.star-btn:focus-visible { outline: none; box-shadow: var(--ring); }
+.rating-list { list-style: none; margin: 0; padding: 0; }
+.rating-list li {
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border-soft);
+}
+.rating-list li:last-child { border-bottom: 0; }
+.rating-list .rating-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.rating-comment {
+  margin-top: 5px;
+  font-size: 13px;
+  color: var(--muted);
+}

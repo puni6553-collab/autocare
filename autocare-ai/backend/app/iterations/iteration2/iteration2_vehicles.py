@@ -18,10 +18,19 @@ if __package__ in (None, ""):  # direct run: python iteration2_vehicles.py (any 
 
 from app.core.permissions import ensure_staff, get_customer_for_user, is_staff
 from app.core.security import get_current_user
-from app.database.models import Customer, ServiceRecord, ServiceRequest, User, Vehicle
+from app.database.models import (
+    Customer,
+    ServiceRating,
+    ServiceRecord,
+    ServiceRequest,
+    User,
+    Vehicle,
+)
 from app.database.session import get_session
 from app.schemas import (
     ProfileUpdate,
+    RatingIn,
+    RatingOut,
     ServiceRequestIn,
     ServiceRequestOut,
     StatusUpdate,
@@ -241,6 +250,85 @@ def update_status(
     session.commit()
     session.refresh(request)
     return request
+
+
+def _owned_request(session: Session, user: User, request_id: int) -> ServiceRequest:
+    request = session.get(ServiceRequest, request_id)
+    if request is None:
+        raise HTTPException(status_code=404, detail="Request not found")
+    if not is_staff(user.role):
+        customer = get_customer_for_user(session, user)
+        if customer is None or request.customer_id != customer.id:
+            raise HTTPException(status_code=403, detail="Not your request")
+    return request
+
+
+def _rating_for(session: Session, request_id: int) -> ServiceRating | None:
+    return session.exec(
+        select(ServiceRating).where(ServiceRating.request_id == request_id)
+    ).first()
+
+
+@router.post(
+    "/service-requests/{request_id}/rating",
+    response_model=RatingOut,
+    status_code=status.HTTP_201_CREATED,
+)
+def create_rating(
+    request_id: int,
+    payload: RatingIn,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    if is_staff(user.role):
+        raise HTTPException(
+            status_code=403, detail="Only customers can rate service requests"
+        )
+    request = _owned_request(session, user, request_id)
+    if request.status != "completed":
+        raise HTTPException(
+            status_code=409, detail="Only completed requests can be rated"
+        )
+    if _rating_for(session, request.id) is not None:
+        raise HTTPException(status_code=409, detail="This request is already rated")
+    customer = get_customer_for_user(session, user)
+    if customer is None:
+        raise HTTPException(status_code=404, detail="Customer profile not found")
+    rating = ServiceRating(
+        request_id=request.id,
+        customer_id=customer.id,
+        rating=payload.rating,
+        comment=payload.comment.strip(),
+    )
+    session.add(rating)
+    session.commit()
+    session.refresh(rating)
+    return rating
+
+
+@router.get("/service-requests/{request_id}/rating", response_model=RatingOut)
+def read_rating(
+    request_id: int,
+    user: User = Depends(get_current_user),
+    session: Session = Depends(get_session),
+):
+    _owned_request(session, user, request_id)
+    rating = _rating_for(session, request_id)
+    if rating is None:
+        raise HTTPException(status_code=404, detail="Rating not found")
+    return rating
+
+
+@router.get("/ratings", response_model=list[RatingOut])
+def list_ratings(
+    user: User = Depends(get_current_user), session: Session = Depends(get_session)
+):
+    if is_staff(user.role):
+        return session.exec(select(ServiceRating)).all()
+    customer = _customer_or_404(session, user)
+    return session.exec(
+        select(ServiceRating).where(ServiceRating.customer_id == customer.id)
+    ).all()
 
 
 if __name__ == "__main__":

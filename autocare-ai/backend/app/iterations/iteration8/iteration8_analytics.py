@@ -26,6 +26,7 @@ from app.database.models import (
     EvaluationRun,
     Part,
     SafetyAssessment,
+    ServiceRating,
     ServiceRecord,
     ServiceRequest,
     Technician,
@@ -94,6 +95,7 @@ def _counts(session: Session) -> dict:
             [p for p in session.exec(select(Part)).all() if p.stock_qty <= p.reorder_level]
         ),
         "service_records": count(ServiceRecord),
+        "ratings": count(ServiceRating),
         "audit_events": count(AuditLog),
     }
 
@@ -102,7 +104,15 @@ def _counts(session: Session) -> dict:
 def dashboard_summary(user: User = Depends(get_current_user), session: Session = Depends(get_session)):
     ensure_staff(user)
     counts = _counts(session)
-    return {"generated_at": datetime.now(timezone.utc).isoformat(), **counts}
+    ratings = session.exec(select(ServiceRating)).all()
+    avg_rating = (
+        round(sum(r.rating for r in ratings) / len(ratings), 2) if ratings else None
+    )
+    return {
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "avg_rating": avg_rating,
+        **counts,
+    }
 
 
 @router.get("/dashboard/metrics")
@@ -139,12 +149,25 @@ def dashboard_metrics(user: User = Depends(get_current_user), session: Session =
         for r in records[-10:]
     ]
 
+    recent_ratings = [
+        {
+            "request_id": r.request_id,
+            "rating": r.rating,
+            "comment": r.comment,
+            "created_at": r.created_at.isoformat(),
+        }
+        for r in session.exec(
+            select(ServiceRating).order_by(ServiceRating.created_at.desc())
+        ).all()[:5]
+    ]
+
     return {
         "appointments_by_status": by_status,
         "technician_workload": workload,
         "requests_by_category": categories,
         "stock_alerts": low_stock,
         "recent_service_records": turnaround,
+        "recent_ratings": recent_ratings,
     }
 
 

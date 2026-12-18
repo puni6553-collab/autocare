@@ -6,6 +6,7 @@ import {
   Package,
   PlayCircle,
   Sparkles,
+  Star,
   TestTube2,
 } from "lucide-react";
 import api, { errText } from "../../services/api";
@@ -18,6 +19,7 @@ import {
   EmptyState,
   PageHeader,
   Skeleton,
+  StarRating,
   Stat,
   useToast,
 } from "../../components";
@@ -100,6 +102,12 @@ export default function Iteration8Dashboard() {
           tone: summary.low_stock_parts > 0 ? "amber" : "green",
         },
         { label: "Service records", value: summary.service_records, tone: "" },
+        { label: "Ratings", value: summary.ratings ?? 0, tone: "" },
+        {
+          label: "Avg rating",
+          value: summary.avg_rating != null ? summary.avg_rating : "—",
+          tone: summary.avg_rating ? "green" : "",
+        },
         { label: "Audit events", value: summary.audit_events, tone: "" },
       ]
     : [];
@@ -308,6 +316,41 @@ export default function Iteration8Dashboard() {
                 </tbody>
               </table>
             </div>
+          </Card>
+
+          <Card
+            className="mt"
+            title="Recent ratings"
+            icon={Star}
+            action={
+              <Badge tone={summary?.ratings ? "amber" : "blue"}>
+                {summary?.ratings ?? 0}
+              </Badge>
+            }
+          >
+            {metrics?.recent_ratings?.length ? (
+              <ul className="rating-list">
+                {metrics.recent_ratings.map((r) => (
+                  <li key={`${r.request_id}-${r.created_at}`}>
+                    <div className="rating-head">
+                      <StarRating value={r.rating} caption={r.comment} />
+                      <span className="muted text-xs">
+                        request #{r.request_id}
+                      </span>
+                    </div>
+                    {r.comment && (
+                      <div className="rating-comment">{r.comment}</div>
+                    )}
+                  </li>
+                ))}
+              </ul>
+            ) : (
+              <EmptyState
+                icon={Star}
+                title="No ratings yet"
+                hint="Customers rate service requests once they are completed."
+              />
+            )}
           </Card>
         </div>
       </div>

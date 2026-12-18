@@ -85,6 +85,22 @@ class StatusUpdate(BaseModel):
     summary: str | None = None
 
 
+class RatingIn(BaseModel):
+    rating: int = Field(ge=1, le=5)
+    comment: str = Field(default="", max_length=1000)
+
+
+class RatingOut(BaseModel):
+    id: int
+    request_id: int
+    customer_id: int
+    rating: int
+    comment: str
+    created_at: datetime
+
+    model_config = {"from_attributes": True}
+
+
 class DocumentOut(BaseModel):
     id: int
     title: str
