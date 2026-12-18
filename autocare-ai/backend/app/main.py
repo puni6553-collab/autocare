@@ -8,6 +8,7 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import RedirectResponse
 
 if __package__ in (None, ""):  # direct run: python main.py (any cwd)
     import sys
@@ -59,6 +60,11 @@ for module in (
     iteration8_analytics,
 ):
     app.include_router(module.router)
+
+
+@app.get("/")
+def root():
+    return RedirectResponse(url="/docs")
 
 
 @app.get("/api/health")
